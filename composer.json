@@ -1,0 +1,48 @@
+{
+    "name": "yu-dev/module-nova-poshta-graph-ql",
+    "description": "GraphQL for the Nova Poshta shipping module: city, street and point search, the customer's choice in the cart, and waybill status in orders.",
+    "type": "magento2-module",
+    "keywords": [
+        "magento",
+        "magento2",
+        "magento2-module",
+        "graphql",
+        "nova poshta",
+        "novaposhta",
+        "shipping",
+        "ukraine"
+    ],
+    "authors": [
+        {
+            "name": "Yuriy Akishin",
+            "email": "yuriy.akishin@gmail.com",
+            "homepage": "https://github.com/yuriyakishin"
+        }
+    ],
+    "support": {
+        "issues": "https://github.com/yuriyakishin/magento2-nova-poshta-graph-ql/issues",
+        "source": "https://github.com/yuriyakishin/magento2-nova-poshta-graph-ql"
+    },
+    "require": {
+        "php": ">=8.1",
+        "magento/framework": ">=103.0.6",
+        "magento/module-graph-ql": "*",
+        "magento/module-quote": "*",
+        "magento/module-quote-graph-ql": "*",
+        "magento/module-sales": "*",
+        "magento/module-sales-graph-ql": "*",
+        "magento/module-store": "*",
+        "yu-dev/module-nova-poshta": "^2.0.5"
+    },
+    "license": [
+        "MIT"
+    ],
+    "autoload": {
+        "files": [
+            "registration.php"
+        ],
+        "psr-4": {
+            "Yu\\NovaPoshtaGraphQl\\": ""
+        }
+    }
+}

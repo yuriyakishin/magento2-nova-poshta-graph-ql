@@ -1,0 +1,104 @@
+type Query {
+    novaPoshtaCities(
+        query: String! @doc(description: "Beginning of the city name in Ukrainian or Russian, at least two characters.")
+        limit: Int = 20 @doc(description: "1 to 50.")
+    ): [NovaPoshtaCity!]! @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\Cities") @doc(description: "Cities with Nova Poshta points, the biggest first.") @cache(cacheable: false)
+    novaPoshtaStreets(
+        city_ref: String! @doc(description: "Ref of a city from `novaPoshtaCities`.")
+        query: String! @doc(description: "Beginning of a word of the street name, at least two characters.")
+        limit: Int = 20 @doc(description: "1 to 50.")
+    ): [NovaPoshtaStreet!]! @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\Streets") @doc(description: "Streets for courier delivery. Empty when Nova Poshta does not answer: let the customer type the street.") @cache(cacheable: false)
+    novaPoshtaWarehouses(
+        cart_id: String! @doc(description: "The unique ID of the cart.")
+        city_ref: String! @doc(description: "Ref of a city from `novaPoshtaCities`.")
+        service_type: String! @doc(description: "`nova_poshta_service_type` of the shipping method the customer picked.")
+        query: String @doc(description: "Point number or part of its name or address.")
+        limit: Int = 50 @doc(description: "1 to 50.")
+    ): [NovaPoshtaWarehouse!]! @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\Warehouses") @doc(description: "Branches or parcel lockers of the city that accept the parcel of the cart.") @cache(cacheable: false)
+}
+
+type Mutation {
+    setNovaPoshtaDelivery(input: SetNovaPoshtaDeliveryInput!): SetNovaPoshtaDeliveryOutput @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\SetDelivery") @doc(description: "Stores the Nova Poshta choice in the shipping address of the cart. Set the shipping address first.")
+}
+
+input SetNovaPoshtaDeliveryInput @doc(description: "A point for branch and parcel locker delivery, or a street address for the courier.") {
+    cart_id: String! @doc(description: "The unique ID of the cart.")
+    service_type: String! @doc(description: "`nova_poshta_service_type` of the picked shipping method.")
+    city_ref: String! @doc(description: "Ref of the city.")
+    warehouse_ref: String @doc(description: "Ref of the branch or parcel locker.")
+    street_ref: String @doc(description: "Ref of the street from `novaPoshtaStreets`; empty when the street was typed by hand.")
+    street_name: String @doc(description: "Street name for courier delivery.")
+    house: String @doc(description: "House number for courier delivery.")
+    flat: String @doc(description: "Apartment for courier delivery.")
+}
+
+type SetNovaPoshtaDeliveryOutput {
+    cart: Cart! @doc(description: "The cart after the choice was stored.")
+}
+
+type NovaPoshtaCity {
+    ref: String! @doc(description: "Nova Poshta Ref.")
+    name: String! @doc(description: "Name in the store language.")
+    type: String @doc(description: "Settlement type, e.g. city or village.")
+    area: String @doc(description: "Region.")
+    warehouse_count: Int! @doc(description: "Points the customer can pick in the city.")
+}
+
+type NovaPoshtaStreet {
+    ref: String! @doc(description: "Nova Poshta Ref.")
+    name: String! @doc(description: "Type and name, e.g. \"вул. Хрещатик\".")
+    type: String @doc(description: "Street type, e.g. Street or Lane.")
+}
+
+type NovaPoshtaWarehouse {
+    ref: String! @doc(description: "Nova Poshta Ref.")
+    number: Int @doc(description: "Point number.")
+    category: String! @doc(description: "Branch, Postomat, Store, DropOff or Fulfillment.")
+    name: String! @doc(description: "Name in the store language.")
+    address: String @doc(description: "Short address in the store language.")
+    postcode: String @doc(description: "Five digits.")
+    max_weight: Float @doc(description: "Kilograms; null means no limit.")
+    has_payment_access: Boolean! @doc(description: "Card payment at the point.")
+    schedule: String @doc(description: "Opening hours as JSON, day => hours.")
+    latitude: Float
+    longitude: Float
+    for_residents_only: Boolean! @doc(description: "Parcel locker inside a residential building.")
+}
+
+type NovaPoshtaDelivery @doc(description: "The customer's Nova Poshta choice.") {
+    service_type: String
+    city_ref: String
+    warehouse_ref: String
+    warehouse_name: String
+    street_ref: String
+    street_name: String
+    house: String
+    flat: String
+}
+
+type NovaPoshtaOrder {
+    delivery: NovaPoshtaDelivery @doc(description: "What the customer picked at checkout.")
+    waybills: [NovaPoshtaWaybill!]! @doc(description: "Waybills of the order, oldest first.")
+}
+
+type NovaPoshtaWaybill {
+    number: String! @doc(description: "Waybill number for tracking.")
+    status_code: Int @doc(description: "Nova Poshta tracking status code.")
+    status_text: String @doc(description: "Status as Nova Poshta reports it.")
+    status_updated_at: String @doc(description: "When the status was checked, UTC.")
+    estimated_delivery_date: String @doc(description: "Y-m-d.")
+    is_final: Boolean! @doc(description: "Delivered, returned, lost or deleted.")
+}
+
+type ShippingCartAddress {
+    nova_poshta: NovaPoshtaDelivery @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\CartAddressDelivery") @doc(description: "The Nova Poshta choice stored in the address.")
+}
+
+type AvailableShippingMethod {
+    nova_poshta_service_type: String @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\ShippingMethodServiceType") @doc(description: "For Nova Poshta methods: the service type to search points and set the delivery with.")
+    nova_poshta_delivery_date: String @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\ShippingMethodDeliveryDate") @doc(description: "For Nova Poshta methods: estimated delivery date, Y-m-d.")
+}
+
+type CustomerOrder {
+    nova_poshta: NovaPoshtaOrder @resolver(class: "Yu\\NovaPoshtaGraphQl\\Model\\Resolver\\OrderNovaPoshta") @doc(description: "Nova Poshta choice and waybills; null for other carriers.")
+}
