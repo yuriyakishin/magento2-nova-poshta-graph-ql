@@ -100,7 +100,11 @@ query {
 
 ## Автор
 
-[Юрій Акішин](https://github.com/yuriyakishin)
+Yuriy Akishin:
+- 📧 Email: yuriy.akishin@gmail.com
+- 💼 LinkedIn: https://www.linkedin.com/in/yuriyakishin/
+- 💻 GitHub: https://github.com/yuriyakishin
+- 🌐 Сайт: https://yu.net.ua/
 
 ## Ліцензія
 
